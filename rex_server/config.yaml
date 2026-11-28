@@ -1,8 +1,8 @@
 name: "Rex Server"
-version: "0.1.3"
+version: "0.1.3-lw1"
 slug: "rex_server"
-description: "Runs a Rex terminal server (superlogical.com/rex) as a Home Assistant app, so Rex clients can open terminals on it"
-url: "https://github.com/aranw/ha-rex-server"
+description: "Runs a Rex terminal server (superlogical.com/rex) as a Home Assistant app, with the HA config folder mounted read-write at /config"
+url: "https://github.com/lukewaite/ha-rex-server"
 arch:
   - aarch64
   - amd64
@@ -10,9 +10,16 @@ init: false
 startup: services
 boot: auto
 stage: experimental
-# Single multi-arch image (manifest list for amd64 + arm64). The Supervisor
-# resolves the host architecture from the manifest, so no {arch} placeholder.
-image: "ghcr.io/aranw/ha-rex-server"
+# Fork change: no `image:` key, so the Supervisor builds the container on the
+# device from the Dockerfile instead of pulling a prebuilt third-party image.
+
+# Fork change: mount the Home Assistant config folder read-write at /config,
+# so a Rex terminal can edit configuration.yaml. Anyone with access to this
+# Rex server can change HA's configuration.
+map:
+  - type: homeassistant_config
+    read_only: false
+    path: /config
 
 options:
   channel: "preview"
